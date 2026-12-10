@@ -1,0 +1,387 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competition Flashcard Viewer</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card-bg: #ffffff;
+      --ink: #182032;
+      --muted: #5c677d;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #dce3f0;
+      --hint-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, button, label.btn {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, label.btn:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(24, 32, 50, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .side-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .card-text {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .hint-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--hint-bg);
+      color: #1e3a8a;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Competition Flashcards</h1>
+      <div class="controls">
+        <select id="subjectFilter" aria-label="Filter by subject">
+          <option value="ALL">All Subjects</option>
+          <option value="BIOLOGY">Biology</option>
+          <option value="CHEMISTRY">Chemistry</option>
+          <option value="PHYSICS">Physics</option>
+          <option value="EARTH_SPACE">Earth &amp; Space</option>
+          <option value="MATH">Mathematics</option>
+          <option value="RESEARCH">Research</option>
+        </select>
+        <button id="shuffleBtn" type="button">Shuffle</button>
+        <label class="btn" for="jsonInput">Load JSON</label>
+        <input id="jsonInput" type="file" accept=".json,application/json" />
+      </div>
+    </header>
+
+    <div class="status">
+      <span id="progressText">Card 1 of 1</span>
+      <span id="subjectBadge">Mixed Deck</span>
+    </div>
+
+    <div class="card" id="flashcard">
+      <div>
+        <div class="side-label" id="sideLabel">Question</div>
+        <div class="card-text" id="cardText">Loading flashcards...</div>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <div class="nav-left">
+        <button id="prevBtn" type="button">Previous</button>
+        <button id="nextBtn" type="button">Next</button>
+      </div>
+      <div class="nav-right">
+        <button id="hintBtn" type="button">Show Hint</button>
+        <button id="flipBtn" class="primary" type="button">Flip Card</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_CARDS = [
+      {
+        subject: "BIOLOGY",
+        front: "Which pioneer proposed that all cells arise from pre-existing cells (omnis cellula e cellula)?",
+        back: "Rudolf Virchow — Virchow popularized cellular biogenesis at the cellular level.",
+        hint: "Virchow = Verified cells come from cells."
+      },
+      {
+        subject: "CHEMISTRY",
+        front: "Which linear molecule contains polar covalent bonds but is overall nonpolar due to symmetry?",
+        back: "CO2 — Two opposing C=O bond dipoles at 180 degrees cancel out.",
+        hint: "Symmetrical shape + identical outer atoms = Nonpolar overall."
+      },
+      {
+        subject: "PHYSICS",
+        front: "Which physical quantity is ALWAYS conserved in both elastic and inelastic collisions in an isolated system?",
+        back: "Total linear momentum.",
+        hint: "Momentum = Always conserved; Kinetic Energy = Only Elastic."
+      },
+      {
+        subject: "EARTH_SPACE",
+        front: "Which seismic wave has particle motion parallel to propagation and travels through both solids and liquids?",
+        back: "Primary (P) waves — Compressional waves that pass through Earth's liquid outer core.",
+        hint: "P = Push-Pull / Passes through everything."
+      },
+      {
+        subject: "MATH",
+        front: "What is the exact value of sin(75 degrees)?",
+        back: "(sqrt(6) + sqrt(2)) / 4 via sin(45 + 30).",
+        hint: "Use sum formula sin(A + B) = sinA cosB + cosA sinB."
+      },
+      {
+        subject: "RESEARCH",
+        front: "A teacher tests peer-tutoring in her own classroom for 2 weeks to fix low test scores. What type of research is this?",
+        back: "Action Research — Practitioner-led inquiry solving an immediate local problem.",
+        hint: "Teacher/Practitioner + Local setting = Action."
+      }
+    ];
+
+    let allCards = [...SAMPLE_CARDS];
+    let activeCards = [...SAMPLE_CARDS];
+    let currentIndex = 0;
+    let showBack = false;
+    let showHint = false;
+
+    const subjectFilter = document.getElementById("subjectFilter");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const jsonInput = document.getElementById("jsonInput");
+    const progressText = document.getElementById("progressText");
+    const subjectBadge = document.getElementById("subjectBadge");
+    const sideLabel = document.getElementById("sideLabel");
+    const cardText = document.getElementById("cardText");
+    const hintBox = document.getElementById("hintBox");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const flipBtn = document.getElementById("flipBtn");
+
+    function inferSubject(text) {
+      const t = text.toLowerCase();
+      if (t.includes("cell") || t.includes("meiosis") || t.includes("mrna") || t.includes("speciation")) return "BIOLOGY";
+      if (t.includes("molar") || t.includes("ionization") || t.includes("buffer") || t.includes("co2") || t.includes("nh3")) return "CHEMISTRY";
+      if (t.includes("velocity") || t.includes("momentum") || t.includes("wave") || t.includes("capacitor") || t.includes("pendulum")) return "PHYSICS";
+      if (t.includes("seismic") || t.includes("comet") || t.includes("rock") || t.includes("greenhouse") || t.includes("ra 9729")) return "EARTH_SPACE";
+      if (t.includes("sin(") || t.includes("cos") || t.includes("lim_") || t.includes("gcd") || t.includes("matrix") || t.includes("f(x)")) return "MATH";
+      if (t.includes("research") || t.includes("sampling") || t.includes("validity") || t.includes("anova") || t.includes("hypothesis")) return "RESEARCH";
+      return "ALL";
+    }
+
+    function normalizeCards(data) {
+      const rawList = Array.isArray(data) ? data : (Array.isArray(data?.flashcards) ? data.flashcards : []);
+      return rawList
+        .map((item) => {
+          const front = typeof item.front === "string" ? item.front : item.front?.text || "";
+          const back = typeof item.back === "string" ? item.back : item.back?.text || "";
+          const hint = typeof item.hint === "string" ? item.hint : item.hint?.text || "";
+          const subject = item.subject || inferSubject(`${front} ${back}`);
+          return { subject, front, back, hint };
+        })
+        .filter((c) => c.front || c.back);
+    }
+
+    function applyFilter() {
+      const selected = subjectFilter.value;
+      activeCards = selected === "ALL"
+        ? [...allCards]
+        : allCards.filter((c) => c.subject === selected);
+      if (activeCards.length === 0) {
+        activeCards = [...allCards];
+      }
+      currentIndex = 0;
+      showBack = false;
+      showHint = false;
+      render();
+    }
+
+    function render() {
+      if (activeCards.length === 0) {
+        progressText.textContent = "Card 0 of 0";
+        cardText.textContent = "No flashcards available.";
+        return;
+      }
+
+      const card = activeCards[currentIndex];
+      progressText.textContent = `Card ${currentIndex + 1} of ${activeCards.length}`;
+      subjectBadge.textContent = card.subject || "MIXED";
+      sideLabel.textContent = showBack ? "Answer" : "Question";
+      cardText.textContent = showBack ? card.back : card.front;
+
+      if (showHint && card.hint) {
+        hintBox.textContent = `Hint: ${card.hint}`;
+        hintBox.classList.add("visible");
+        hintBtn.textContent = "Hide Hint";
+      } else {
+        hintBox.textContent = "";
+        hintBox.classList.remove("visible");
+        hintBtn.textContent = "Show Hint";
+      }
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (activeCards.length === 0) return;
+      currentIndex = (currentIndex - 1 + activeCards.length) % activeCards.length;
+      showBack = false;
+      showHint = false;
+      render();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (activeCards.length === 0) return;
+      currentIndex = (currentIndex + 1) % activeCards.length;
+      showBack = false;
+      showHint = false;
+      render();
+    });
+
+    flipBtn.addEventListener("click", () => {
+      showBack = !showBack;
+      render();
+    });
+
+    hintBtn.addEventListener("click", () => {
+      showHint = !showHint;
+      render();
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      for (let i = activeCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeCards[i], activeCards[j]] = [activeCards[j], activeCards[i]];
+      }
+      currentIndex = 0;
+      showBack = false;
+      showHint = false;
+      render();
+    });
+
+    subjectFilter.addEventListener("change", applyFilter);
+
+    jsonInput.addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const normalized = normalizeCards(parsed);
+          if (normalized.length > 0) {
+            allCards = normalized;
+            subjectFilter.value = "ALL";
+            applyFilter();
+          }
+        } catch (err) {
+          alert("Could not read JSON file. Please check that it is valid JSON.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
+```
