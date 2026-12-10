@@ -1,387 +1,365 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Viewport configuration for mobile-first responsiveness -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Competition Flashcard Viewer</title>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --card-bg: #ffffff;
-      --ink: #182032;
-      --muted: #5c677d;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --border: #dce3f0;
-      --hint-bg: #eff6ff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 16px 40px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 720px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    select, button, label.btn {
-      font: inherit;
-      font-size: 0.9rem;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: var(--ink);
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover, label.btn:hover, select:hover {
-      border-color: var(--accent);
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    button.primary:hover {
-      background: var(--accent-hover);
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    .status {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      min-height: 250px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 8px 24px rgba(24, 32, 50, 0.06);
-      margin-bottom: 16px;
-    }
-
-    .side-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    .card-text {
-      font-size: 1.15rem;
-      line-height: 1.6;
-      white-space: pre-wrap;
-    }
-
-    .hint-box {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--hint-bg);
-      color: #1e3a8a;
-      font-size: 0.95rem;
-      display: none;
-    }
-
-    .hint-box.visible {
-      display: block;
-    }
-
-    .nav-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-    }
-
-    .nav-left, .nav-right {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-  </style>
+  <title>Competition Flashcards</title>
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <div class="app">
-    <header>
-      <h1>Competition Flashcards</h1>
-      <div class="controls">
-        <select id="subjectFilter" aria-label="Filter by subject">
-          <option value="ALL">All Subjects</option>
-          <option value="BIOLOGY">Biology</option>
-          <option value="CHEMISTRY">Chemistry</option>
-          <option value="PHYSICS">Physics</option>
-          <option value="EARTH_SPACE">Earth &amp; Space</option>
-          <option value="MATH">Mathematics</option>
-          <option value="RESEARCH">Research</option>
+<body class="min-h-screen bg-slate-100 text-slate-900 font-sans antialiased flex flex-col items-center px-4 py-6 sm:py-10">
+  <!-- Main container -->
+  <main class="w-full max-w-2xl flex flex-col gap-5">
+    <!-- Header & controls -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Competition Flashcards</h1>
+        <p class="text-sm text-slate-600">Mixed subjects reviewer deck</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select
+          id="subjectSelect"
+          aria-label="Filter by subject"
+          class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-sm focus:border-blue-600 focus:outline-none"
+        >
+          <option value="ALL">All Subjects (Mixed)</option>
+          <option value="Biology">Biology</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Physics">Physics</option>
+          <option value="Earth & Space">Earth &amp; Space</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="Research">Research</option>
         </select>
-        <button id="shuffleBtn" type="button">Shuffle</button>
-        <label class="btn" for="jsonInput">Load JSON</label>
-        <input id="jsonInput" type="file" accept=".json,application/json" />
+        <button
+          id="shuffleBtn"
+          type="button"
+          class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 active:scale-[0.99] transition"
+        >
+          Shuffle
+        </button>
       </div>
     </header>
 
-    <div class="status">
-      <span id="progressText">Card 1 of 1</span>
-      <span id="subjectBadge">Mixed Deck</span>
+    <!-- Status bar -->
+    <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600 px-1">
+      <span id="counterLabel" class="font-medium">Card 1 of 1</span>
+      <span id="subjectTag" class="rounded-full bg-blue-100 text-blue-800 px-3 py-1 font-semibold text-xs">
+        Subject
+      </span>
     </div>
 
-    <div class="card" id="flashcard">
-      <div>
-        <div class="side-label" id="sideLabel">Question</div>
-        <div class="card-text" id="cardText">Loading flashcards...</div>
-        <div class="hint-box" id="hintBox"></div>
+    <!-- Flashcard display -->
+    <section
+      id="cardSurface"
+      class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-md min-h-[260px] flex flex-col justify-between gap-5"
+    >
+      <div class="space-y-3">
+        <div id="sideBadge" class="text-xs font-bold uppercase tracking-wider text-blue-600">
+          Question
+        </div>
+        <div id="cardBody" class="text-base sm:text-lg leading-relaxed text-slate-900 break-words">
+          Loading...
+        </div>
       </div>
-    </div>
 
-    <div class="nav-row">
-      <div class="nav-left">
-        <button id="prevBtn" type="button">Previous</button>
-        <button id="nextBtn" type="button">Next</button>
+      <!-- Hint / Shortcut box -->
+      <div
+        id="hintPanel"
+        class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+      >
+        <span class="font-semibold">Shortcut:</span> <span id="hintBody"></span>
       </div>
-      <div class="nav-right">
-        <button id="hintBtn" type="button">Show Hint</button>
-        <button id="flipBtn" class="primary" type="button">Flip Card</button>
-      </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- Status / feedback message box (replaces alert/confirm) -->
+    <div
+      id="messageBox"
+      class="hidden rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm"
+    ></div>
+
+    <!-- Navigation & action buttons -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <button
+        id="prevBtn"
+        type="button"
+        class="rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 active:scale-[0.99] transition"
+      >
+        Previous
+      </button>
+      <button
+        id="nextBtn"
+        type="button"
+        class="rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 active:scale-[0.99] transition"
+      >
+        Next
+      </button>
+      <button
+        id="hintBtn"
+        type="button"
+        class="rounded-xl border border-amber-300 bg-amber-100 p-3 text-sm font-semibold text-amber-950 shadow-sm hover:bg-amber-200 active:scale-[0.99] transition"
+      >
+        Show Hint
+      </button>
+      <button
+        id="flipBtn"
+        type="button"
+        class="rounded-xl bg-blue-600 p-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-[0.99] transition"
+      >
+        Flip Card
+      </button>
+    </nav>
+  </main>
 
   <script>
-    const SAMPLE_CARDS = [
+    // Embedded mixed competition flashcards drawn from the reviewer
+    const DECK = [
       {
-        subject: "BIOLOGY",
-        front: "Which pioneer proposed that all cells arise from pre-existing cells (omnis cellula e cellula)?",
-        back: "Rudolf Virchow — Virchow popularized cellular biogenesis at the cellular level.",
-        hint: "Virchow = Verified cells come from cells."
+        subject: "Biology",
+        q: "Which pioneer proposed that all cells arise from pre-existing cells (omnis cellula e cellula)?",
+        a: "Rudolf Virchow — Virchow popularized biogenesis at the cellular level (Hooke saw dead cork cells; Leeuwenhoek saw live microorganisms; Schleiden studied plants).",
+        h: "Virchow = Verified cells come from cells."
       },
       {
-        subject: "CHEMISTRY",
-        front: "Which linear molecule contains polar covalent bonds but is overall nonpolar due to symmetry?",
-        back: "CO2 — Two opposing C=O bond dipoles at 180 degrees cancel out.",
-        hint: "Symmetrical shape + identical outer atoms = Nonpolar overall."
+        subject: "Chemistry",
+        q: "Report to proper sig figs: 14.2 mL + 3.15 mL + 0.002 mL (and 24.5 + 3.12 + 0.055).",
+        a: "17.4 mL (and 27.7) — For addition/subtraction, round to the fewest decimal places (1 decimal place).",
+        h: "Add/Sub = Fewest Decimal Places; Mult/Div = Fewest Total Sig Figs."
       },
       {
-        subject: "PHYSICS",
-        front: "Which physical quantity is ALWAYS conserved in both elastic and inelastic collisions in an isolated system?",
-        back: "Total linear momentum.",
-        hint: "Momentum = Always conserved; Kinetic Energy = Only Elastic."
+        subject: "Physics",
+        q: "What happens to air pressure above a curved airplane wing as airspeed over the top increases relative to the bottom?",
+        a: "Air pressure decreases above the wing, creating an upward lift force (Bernoulli's Principle).",
+        h: "Fast Fluid = Low Pressure."
       },
       {
-        subject: "EARTH_SPACE",
-        front: "Which seismic wave has particle motion parallel to propagation and travels through both solids and liquids?",
-        back: "Primary (P) waves — Compressional waves that pass through Earth's liquid outer core.",
-        hint: "P = Push-Pull / Passes through everything."
+        subject: "Earth & Space",
+        q: "How do greenhouse gases contribute to global warming and maintain habitable temperatures naturally?",
+        a: "They absorb and trap outgoing terrestrial infrared (heat) radiation while letting incoming visible sunlight pass through.",
+        h: "Incoming = Visible light; Outgoing = Infrared heat trapped."
       },
       {
-        subject: "MATH",
-        front: "What is the exact value of sin(75 degrees)?",
-        back: "(sqrt(6) + sqrt(2)) / 4 via sin(45 + 30).",
-        hint: "Use sum formula sin(A + B) = sinA cosB + cosA sinB."
+        subject: "Mathematics",
+        q: "Identify the model and equation for (0,4), (1,12), (2,36), (3,108) and (0,3), (1,6), (2,12), (3,24), (4,48).",
+        a: "Exponential: y = 4(3)^x and y = 3(2)^x, shown by constant multiplicative ratios.",
+        h: "Constant 1st diff = Linear; Constant 2nd diff = Quadratic; Constant Ratio = Exponential."
       },
       {
-        subject: "RESEARCH",
-        front: "A teacher tests peer-tutoring in her own classroom for 2 weeks to fix low test scores. What type of research is this?",
-        back: "Action Research — Practitioner-led inquiry solving an immediate local problem.",
-        hint: "Teacher/Practitioner + Local setting = Action."
+        subject: "Research",
+        q: "(1) Teacher tests peer-tutoring in her own classroom for 2 weeks to fix low test scores. (2) Administrator evaluates a STEM curriculum after 1 year.",
+        a: "(1) Action Research; (2) Evaluation Research.",
+        h: "Teacher/Local setting = Action; Program effectiveness = Evaluation."
+      },
+      {
+        subject: "Biology",
+        q: "Red blood cells placed in a heavily hypertonic saltwater solution will undergo what process?",
+        a: "Crenation — Water moves out of the cell into the high-solute saltwater, causing animal cells to shrivel.",
+        h: "Animal cells lyse in hypo and crenate in hyper; plant cells become turgid in hypo and plasmolyze in hyper."
+      },
+      {
+        subject: "Chemistry",
+        q: "What is the ground-state electronic configuration for a neutral sulfur atom (Z = 16)?",
+        a: "1s^2 2s^2 2p^6 3s^2 3p^4 — Superscripts sum to 16.",
+        h: "Count superscripts to equal Z; watch Cr (4s^1 3d^5) and Cu (4s^1 3d^10)."
+      },
+      {
+        subject: "Physics",
+        q: "Which device relies directly on destructive wave interference to eliminate unwanted ambient noise?",
+        a: "Active noise-canceling headphones — They generate out-of-phase sound waves (180 degrees) that cancel incoming noise.",
+        h: "Noise-canceling = Destructive interference (180 degrees out of phase)."
+      },
+      {
+        subject: "Earth & Space",
+        q: "How do robotic rovers and probes on Mars contribute to Earth and space science?",
+        a: "They collect in-situ geological and atmospheric data to understand planetary formation and climate evolution.",
+        h: "Rovers/Probes = In-situ geological & atmospheric data."
+      },
+      {
+        subject: "Mathematics",
+        q: "Find the maximum height of h(t) = -5t^2 + 30t + 10 and the range of f(x) = 4 - 2x - 2x^2.",
+        a: "Max height is 55 m at t = 3 s; range of f(x) is (-infinity, 9/2].",
+        h: "Vertex is at x = -b / (2a); substitute back for max/min."
+      },
+      {
+        subject: "Research",
+        q: "In CER, what is \"disrupts cellular enzymes\" and what function does the Claim serve?",
+        a: "Reasoning links evidence to claim via scientific mechanism; the Claim states the core thesis answering the problem.",
+        h: "Claim (What) -> Evidence (Data) -> Reasoning (Why/Principle)."
+      },
+      {
+        subject: "Biology",
+        q: "A plant cell is immersed in a heavily concentrated saltwater solution. What immediate physical state will it experience?",
+        a: "Plasmolysis — Water exits the central vacuole, pulling the plasma membrane away from the cell wall.",
+        h: "Plasmolysis = Plant membrane pulls away."
+      },
+      {
+        subject: "Chemistry",
+        q: "Between Na, Al, P, and Cl, which has the highest first ionization energy, and which element overall has the highest electronegativity?",
+        a: "Chlorine (Cl) has the highest first ionization energy among the choices; Fluorine (F) has the highest overall electronegativity.",
+        h: "Up & Right = Higher IE and electronegativity (F is highest overall)."
+      },
+      {
+        subject: "Physics",
+        q: "Which principle explains how a hydraulic press multiplies input force using an enclosed incompressible fluid?",
+        a: "Pascal's Principle — Pressure applied to an enclosed fluid transmits undiminished (F1/A1 = F2/A2).",
+        h: "Hydraulics = Pascal; Buoyancy = Archimedes; Fluid speed/pressure = Bernoulli."
+      },
+      {
+        subject: "Earth & Space",
+        q: "Which celestial body is an icy, rocky object that develops a glowing coma and tail near the Sun?",
+        a: "Comet — Solar heat vaporizes volatile ices to form a coma and tail.",
+        h: "Meteoroid (space) -> Meteor (atmosphere) -> Meteorite (ground)."
+      },
+      {
+        subject: "Mathematics",
+        q: "(1) Solve 3^(2x-1) = 27. (2) Bacteria triples every 4 hr from 500: population after 12 hr? (3) 80 g with 10-yr half-life after 30 yr?",
+        a: "(1) x = 2; (2) 13,500 (3 cycles); (3) 10 g (3 half-lives).",
+        h: "Divide total time by cycle or half-life time to get the exponent."
+      },
+      {
+        subject: "Research",
+        q: "Match qualitative designs: (1) Indigenous lived experiences; (2) 6-month Badjao cultural study; (3) one school with 0% dropout; (4) interviewing until saturation for a theory.",
+        a: "(1) Phenomenology; (2) Ethnography; (3) Case Study; (4) Grounded Theory.",
+        h: "Lived experience = Phenomenology; Culture = Ethnography; Single case = Case Study; Theory = Grounded Theory."
       }
     ];
 
-    let allCards = [...SAMPLE_CARDS];
-    let activeCards = [...SAMPLE_CARDS];
-    let currentIndex = 0;
-    let showBack = false;
-    let showHint = false;
+    // Application state
+    let filteredCards = [...DECK];
+    let index = 0;
+    let flipped = false;
+    let hintOpen = false;
 
-    const subjectFilter = document.getElementById("subjectFilter");
+    // DOM element references
+    const subjectSelect = document.getElementById("subjectSelect");
     const shuffleBtn = document.getElementById("shuffleBtn");
-    const jsonInput = document.getElementById("jsonInput");
-    const progressText = document.getElementById("progressText");
-    const subjectBadge = document.getElementById("subjectBadge");
-    const sideLabel = document.getElementById("sideLabel");
-    const cardText = document.getElementById("cardText");
-    const hintBox = document.getElementById("hintBox");
+    const counterLabel = document.getElementById("counterLabel");
+    const subjectTag = document.getElementById("subjectTag");
+    const sideBadge = document.getElementById("sideBadge");
+    const cardBody = document.getElementById("cardBody");
+    const hintPanel = document.getElementById("hintPanel");
+    const hintBody = document.getElementById("hintBody");
+    const messageBox = document.getElementById("messageBox");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const hintBtn = document.getElementById("hintBtn");
     const flipBtn = document.getElementById("flipBtn");
 
-    function inferSubject(text) {
-      const t = text.toLowerCase();
-      if (t.includes("cell") || t.includes("meiosis") || t.includes("mrna") || t.includes("speciation")) return "BIOLOGY";
-      if (t.includes("molar") || t.includes("ionization") || t.includes("buffer") || t.includes("co2") || t.includes("nh3")) return "CHEMISTRY";
-      if (t.includes("velocity") || t.includes("momentum") || t.includes("wave") || t.includes("capacitor") || t.includes("pendulum")) return "PHYSICS";
-      if (t.includes("seismic") || t.includes("comet") || t.includes("rock") || t.includes("greenhouse") || t.includes("ra 9729")) return "EARTH_SPACE";
-      if (t.includes("sin(") || t.includes("cos") || t.includes("lim_") || t.includes("gcd") || t.includes("matrix") || t.includes("f(x)")) return "MATH";
-      if (t.includes("research") || t.includes("sampling") || t.includes("validity") || t.includes("anova") || t.includes("hypothesis")) return "RESEARCH";
-      return "ALL";
+    function showNotice(msg) {
+      messageBox.textContent = msg;
+      messageBox.classList.remove("hidden");
     }
 
-    function normalizeCards(data) {
-      const rawList = Array.isArray(data) ? data : (Array.isArray(data?.flashcards) ? data.flashcards : []);
-      return rawList
-        .map((item) => {
-          const front = typeof item.front === "string" ? item.front : item.front?.text || "";
-          const back = typeof item.back === "string" ? item.back : item.back?.text || "";
-          const hint = typeof item.hint === "string" ? item.hint : item.hint?.text || "";
-          const subject = item.subject || inferSubject(`${front} ${back}`);
-          return { subject, front, back, hint };
-        })
-        .filter((c) => c.front || c.back);
+    function clearNotice() {
+      messageBox.textContent = "";
+      messageBox.classList.add("hidden");
     }
 
-    function applyFilter() {
-      const selected = subjectFilter.value;
-      activeCards = selected === "ALL"
-        ? [...allCards]
-        : allCards.filter((c) => c.subject === selected);
-      if (activeCards.length === 0) {
-        activeCards = [...allCards];
+    function renderCard() {
+      try {
+        if (!Array.isArray(filteredCards) || filteredCards.length === 0) {
+          counterLabel.textContent = "Card 0 of 0";
+          subjectTag.textContent = "None";
+          sideBadge.textContent = "Notice";
+          cardBody.textContent = "No flashcards match this filter.";
+          hintPanel.classList.add("hidden");
+          return;
+        }
+
+        const current = filteredCards[index];
+        counterLabel.textContent = `Card ${index + 1} of ${filteredCards.length}`;
+        subjectTag.textContent = current.subject;
+        sideBadge.textContent = flipped ? "Answer & Explanation" : "Question";
+        cardBody.textContent = flipped ? current.a : current.q;
+
+        if (hintOpen && current.h) {
+          hintBody.textContent = current.h;
+          hintPanel.classList.remove("hidden");
+          hintBtn.textContent = "Hide Hint";
+        } else {
+          hintBody.textContent = "";
+          hintPanel.classList.add("hidden");
+          hintBtn.textContent = "Show Hint";
+        }
+      } catch (err) {
+        showNotice("Unable to display flashcard right now.");
       }
-      currentIndex = 0;
-      showBack = false;
-      showHint = false;
-      render();
     }
 
-    function render() {
-      if (activeCards.length === 0) {
-        progressText.textContent = "Card 0 of 0";
-        cardText.textContent = "No flashcards available.";
-        return;
-      }
+    function filterBySubject() {
+      clearNotice();
+      const chosen = subjectSelect.value;
+      filteredCards = chosen === "ALL"
+        ? [...DECK]
+        : DECK.filter((item) => item.subject === chosen);
+      index = 0;
+      flipped = false;
+      hintOpen = false;
+      renderCard();
+    }
 
-      const card = activeCards[currentIndex];
-      progressText.textContent = `Card ${currentIndex + 1} of ${activeCards.length}`;
-      subjectBadge.textContent = card.subject || "MIXED";
-      sideLabel.textContent = showBack ? "Answer" : "Question";
-      cardText.textContent = showBack ? card.back : card.front;
-
-      if (showHint && card.hint) {
-        hintBox.textContent = `Hint: ${card.hint}`;
-        hintBox.classList.add("visible");
-        hintBtn.textContent = "Hide Hint";
-      } else {
-        hintBox.textContent = "";
-        hintBox.classList.remove("visible");
-        hintBtn.textContent = "Show Hint";
+    function shuffleDeck() {
+      clearNotice();
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
       }
+      index = 0;
+      flipped = false;
+      hintOpen = false;
+      renderCard();
+      showNotice("Deck shuffled.");
     }
 
     prevBtn.addEventListener("click", () => {
-      if (activeCards.length === 0) return;
-      currentIndex = (currentIndex - 1 + activeCards.length) % activeCards.length;
-      showBack = false;
-      showHint = false;
-      render();
+      clearNotice();
+      if (filteredCards.length === 0) return;
+      index = (index - 1 + filteredCards.length) % filteredCards.length;
+      flipped = false;
+      hintOpen = false;
+      renderCard();
     });
 
     nextBtn.addEventListener("click", () => {
-      if (activeCards.length === 0) return;
-      currentIndex = (currentIndex + 1) % activeCards.length;
-      showBack = false;
-      showHint = false;
-      render();
+      clearNotice();
+      if (filteredCards.length === 0) return;
+      index = (index + 1) % filteredCards.length;
+      flipped = false;
+      hintOpen = false;
+      renderCard();
     });
 
     flipBtn.addEventListener("click", () => {
-      showBack = !showBack;
-      render();
+      clearNotice();
+      flipped = !flipped;
+      renderCard();
     });
 
     hintBtn.addEventListener("click", () => {
-      showHint = !showHint;
-      render();
+      clearNotice();
+      hintOpen = !hintOpen;
+      renderCard();
     });
 
-    shuffleBtn.addEventListener("click", () => {
-      for (let i = activeCards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [activeCards[i], activeCards[j]] = [activeCards[j], activeCards[i]];
-      }
-      currentIndex = 0;
-      showBack = false;
-      showHint = false;
-      render();
-    });
+    subjectSelect.addEventListener("change", filterBySubject);
+    shuffleBtn.addEventListener("click", shuffleDeck);
 
-    subjectFilter.addEventListener("change", applyFilter);
-
-    jsonInput.addEventListener("change", (event) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          const normalized = normalizeCards(parsed);
-          if (normalized.length > 0) {
-            allCards = normalized;
-            subjectFilter.value = "ALL";
-            applyFilter();
-          }
-        } catch (err) {
-          alert("Could not read JSON file. Please check that it is valid JSON.");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    render();
+    // Initial render
+    renderCard();
   </script>
 </body>
 </html>
-```
